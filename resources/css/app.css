@@ -205,3 +205,46 @@ header .popup{display:grid;gap:6px;width:175px}
  .settings .label-sheet{justify-content:flex-start;padding:0;print-color-adjust:exact}
  .settings .label-item{flex-shrink:0}
 }
+
+.dashboard-link[aria-current=page]{background:#28a745;color:white}
+.dash-cards,.dash-pair{display:grid;gap:15px;grid-template-columns:repeat(4,minmax(0,1fr));margin-bottom:18px}
+.dash-pair{grid-template-columns:repeat(2,minmax(0,1fr));align-items:start;margin-bottom:0}
+.dash-finance{grid-template-columns:minmax(0,7fr) minmax(0,5fr)}
+.dash-pair>*{min-width:0}
+.dash-pair>:only-child{grid-column:1/-1}
+.dashboard h2 button,.dashboard h2 a{color:#007bff;padding:3px;font-size:14px}
+.dash-card{display:flex;flex-direction:column;position:relative;overflow:hidden;border-radius:4px;color:#fff;box-shadow:0 1px 3px #0002;isolation:isolate}
+.dash-card b{padding:11px 12px 0;font-size:clamp(21px,2.25vw,31px);line-height:1.25;overflow-wrap:anywhere;letter-spacing:-.025em}
+.dash-card span{padding:8px 12px 22px;font-size:16px}
+.dash-card>i{position:absolute;right:13px;top:25%;font-size:52px;color:#0002;z-index:-1;transition:transform .2s}
+.dash-card:hover>i{transform:scale(1.09)}
+.dash-card>div{margin-top:auto;background:#0002;text-align:center;padding:4px}
+.dash-card:hover>div{background:#0003}
+.dc-cyan{background:#17a2b8}.dc-green{background:#28a745}.dc-yellow{background:#ffc107;color:#172a41}.dc-red{background:#dc3545}.dc-blue{background:#087bf4}.dc-light{background:#f8f9fa;color:#172a41}
+.pad .dash-card+.dash-card{margin-top:18px}
+.dash-row{display:flex;align-items:center;gap:9px;padding:12px;background:#f8f9fa;font-size:14px;margin-bottom:3px;overflow-wrap:anywhere}
+.dash-row time,.dash-row small{padding:1px 5px;font-size:12px;font-weight:bold;background:#28a745;color:#fff;border-radius:3px;white-space:nowrap}
+.dash-row small{background:#ffc107;color:#212529}
+.dash-note{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;background:#f5f5f5;padding:12px 20px}
+.dash-note p{grid-column:1/-1}
+.dashboard table{table-layout:fixed}
+.dashboard :is(td,th){white-space:normal;overflow-wrap:anywhere;padding:12px}
+.dashboard th:first-child{width:62%}
+@media(max-width:1160px){.dash-cards{grid-template-columns:repeat(2,minmax(0,1fr))}.dash-note{grid-template-columns:1fr}}
+@media(max-width:760px){.dash-pair{display:block}.dash-cards{gap:9px}.dash-card span{font-size:14px}.dash-cards .dash-card b{font-size:clamp(16px,4vw,22px)}.dash-row{flex-wrap:wrap}.dashboard .pad{padding:12px}}
+@media(max-width:390px){.dash-cards{grid-template-columns:1fr}}
+body.login{min-height:100dvh;padding:24px 0;background:radial-gradient(ellipse at 10% 15%,#cceede,transparent 52%),radial-gradient(ellipse at 95% 90%,#cde6e5,transparent 50%),#f4faf7}
+.login main{width:min(430px,92vw);border:1px solid #fff;border-radius:24px;padding:36px clamp(22px,5vw,40px);box-shadow:0 20px 65px #083e301a,0 3px 8px #083e3009}
+.login-emblem{display:grid;place-items:center;margin:auto;width:60px;height:60px;background:linear-gradient(145deg,#22a967,#087351);font-size:27px;color:white;border-radius:18px;box-shadow:0 7px 16px #139c6330}
+.login-name{text-align:center;font-size:13px;text-transform:uppercase;color:#11724b;letter-spacing:.16em;font-weight:700;margin:15px 0 22px}
+.login form{padding:0}
+.login h1{text-align:center;color:#17382f;font-weight:bold;font-size:30px;letter-spacing:-.025em}
+.login h1+p{text-align:center;margin:2px 0 25px;font-size:16px}
+.login label{font-size:15px;color:#25443c;font-weight:600}
+.login input:not([type=checkbox]){height:48px;padding:0 14px;border-radius:10px;font-size:16px;border-color:#cddbd5}
+.login input:focus{outline:3px solid #169e6a23;border-color:#12855d}
+.login-eye{position:absolute;right:2px;top:2px;width:44px;height:44px;color:#536f64;font-size:18px;border-radius:9px;display:grid;place-items:center}
+.login-eye:hover,.login-eye:focus-visible{background:#edf8f2;color:#087351}
+.login form .green{background:#118354;border-radius:10px;font-size:17px;height:48px;margin-top:6px;box-shadow:0 4px 10px #10845422}
+.login form .green:hover{background:#09683f}
+.login [role=alert]{background:#fff1f0;border-radius:9px;padding:10px;color:#a42e27}

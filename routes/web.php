@@ -13,7 +13,7 @@ Route::middleware(['auth', ActiveAccount::class])->group(function () {
     Route::post('/pengaturan/struk', [SettingsController::class, 'store']);
     Route::post('/pengaturan/backup', [SettingsController::class, 'backup'])->middleware('throttle:3,1');
     Route::post('/akun/password', [SettingsController::class, 'password'])->middleware('throttle:5,1');
-    Route::get('/', [MasterController::class, 'home']);
+    Route::get('/', \App\Http\Controllers\DashboardController::class);
     Route::get('/master/{kind}', [MasterController::class, 'index'])->name('master');
     Route::post('/master/{kind}', [MasterController::class, 'save'])->middleware('throttle:90,1');
     Route::get('/{area}/{section}', [OperationsController::class, 'index'])->whereIn('area', ['grafik', 'karyawan', 'biaya', 'pengaturan', 'histori', 'aktiva']);

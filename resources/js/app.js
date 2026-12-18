@@ -1,3 +1,4 @@
+import './dashboard'
 import './trade'
 import './operations'
 import './settings'

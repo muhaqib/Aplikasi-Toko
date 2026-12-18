@@ -154,5 +154,12 @@ it('validates visitor counts and cancels a promotion draft', function () {
     $this->postJson('/transaksi/kinerja', tradeInput($data))->assertUnprocessable();
     $parent = $this->postJson('/transaksi/dpc', tradeInput(['name' => 'Promo Jumat', 'note' => 'Setiap Jumat']))->assertOk()->json('id');
     $this->postJson('/transaksi/dpc', tradeInput(compact('parent') + ['op' => 'cancel', 'note' => 'Tidak jadi']))->assertOk();
-    $this->assertDatabaseHas('trade_docs',['id' => $parent, 'status' => 'Batal']);
+    $this->assertDatabaseHas('trade_docs', ['id' => $parent, 'status' => 'Batal']);
+});
+
+it('summarizes live stock, sales, receivables and safe deposits on the dashboard', function () {
+    $this->postJson('/transaksi/kasir', tradeInput(['items' => [['id' => 2, 'qty' => 2]], 'expected' => 40000, 'paid' => 40000, 'method' => 'Cash']))->assertOk();
+    $this->postJson('/transaksi/brankas', tradeInput(['direction' => 'Setoran', 'amount' => 17000, 'note' => 'Simpan']))->assertOk();
+    $this->postJson('/transaksi/piutang', tradeInput(['name' => 'Tamu', 'reference' => 'P01', 'amount' => 15500]))->assertOk();
+    $this->get('/')->assertOk()->assertSee('Rp. 24.000')->assertSee('Rp. 17.000')->assertSee('Rp. 15.500')->assertSee('[001] Teh')->assertSee('Sisa 2')->assertSeeInOrder(['<b>2</b>', 'Produk Terjual Hari Ini'], false);
 });

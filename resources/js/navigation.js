@@ -25,6 +25,9 @@ function canLeave() {
 
 function selectPage(path) {
     Alpine.$data(document.body).expanded = path.split('/')[1]
+    const home=document.querySelector('aside .dashboard-link')
+    if(path==='/')home.setAttribute('aria-current','page')
+    else home.removeAttribute('aria-current')
     for (const link of document.querySelectorAll(menu)) {
         const selected = link.pathname === path
         link.classList.toggle('selected', selected)
@@ -74,6 +77,8 @@ async function visit(url, mode, destination) {
             previous.replaceWith(replacement)
             Alpine.initTree(replacement)
         })
+        const footer = document.querySelector('footer')
+        if(footer && next.querySelector('footer'))footer.replaceWith(document.importNode(next.querySelector('footer'),true))
         document.title = next.title
         selectPage(currentPath)
         const badge = document.querySelector('header small')

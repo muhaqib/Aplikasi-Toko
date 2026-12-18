@@ -125,3 +125,12 @@ it('keeps leading zeros, protects the owner and posts each wallet entry once', f
     $this->actingAs($u->refresh());
     $this->postJson('/kartu', $deposit)->assertForbidden();
 });
+
+it('shows the password toggle and protects the dashboard by role and note owner', function () {
+    $this->postJson('/master/catatan', ['name' => 'Catatan privat toko', 'date' => now()->format('Y-m-d\TH:i')])->assertOk();
+    $this->get('/')->assertOk()->assertSee('Catatan privat toko')->assertSee('Kas Kasir Hari Ini')->assertSee('Total Asset Nilai');
+    $this->actingAs(User::factory()->create()->assignRole('Kasir Tenant')->refresh());
+    $this->get('/')->assertOk()->assertDontSee('Catatan privat toko')->assertDontSee('Kas Kasir Hari Ini')->assertDontSee('Total Asset Nilai')->assertDontSee('Total Rekening Bank');
+    $this->post('/logout');
+    $this->get('/login')->assertOk()->assertSee('fa-eye')->assertSee('Tampilkan password');
+});

@@ -26,23 +26,6 @@ class MasterController extends Controller
         }
     }
 
-    public function home()
-    {
-        foreach (M::MENU as $k => $name) {
-            if (M::allowed($k)) {
-                return redirect()->route('master', $k);
-            }
-        }
-
-        foreach (TradeCatalog::groups() as $area => $links) {
-            if ($links) {
-                return redirect('/'.$area.'/'.array_key_first($links));
-            }
-        }
-
-        return response()->view('login', ['denied' => true], 403);
-    }
-
     private function records(string $kind)
     {
         return DB::table('records')->where('kind', $kind);

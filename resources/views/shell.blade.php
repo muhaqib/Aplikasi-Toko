@@ -5,7 +5,7 @@
 <aside>
 <div class="brand"><i class="fa-solid fa-store"></i> APLIKASI TOKO</div>
 <div class="profile"><i class="fa-solid fa-circle-user"></i><div>{{auth()->user()->name}}<br><small><em>Role: {{auth()->user()->roles->first()?->name}}</em></small></div></div>
-<a href="/"><i class="fa-solid fa-house"></i> Dashboard</a>
+<a href="/" class="dashboard-link" @if($area==='dashboard') aria-current="page" @endif><i class="fa-solid fa-house"></i> Dashboard</a>
 @foreach($groups as $group=>$links)
 @if(count($links))
 <button class="nav-group" :class="{'green':expanded==='{{$group}}'}" :aria-expanded="expanded==='{{$group}}'" @click="expanded=expanded==='{{$group}}'?'':'{{$group}}'"><i class="fa-solid {{['master'=>'fa-folder','transaksi'=>'fa-file-lines','laporan'=>'fa-print','grafik'=>'fa-chart-column','karyawan'=>'fa-users','biaya'=>'fa-file-invoice-dollar','pengaturan'=>'fa-gear','histori'=>'fa-clock-rotate-left','aktiva'=>'fa-industry'][$group]}}"></i>{{['master'=>'Master Data','transaksi'=>'Transaksi','laporan'=>'Data Laporan','grafik'=>'Grafik Penjualan','karyawan'=>'Karyawan','biaya'=>'Biaya','pengaturan'=>'Pengaturan','histori'=>'Histori','aktiva'=>'Aktiva Tetap'][$group]}} <i class="fa-solid fa-angle-down ml-auto"></i></button>
