@@ -42,12 +42,11 @@ it('protects the last admin', function () {
 it('handles login and blocks disabled accounts', function () {
     auth()->logout();
     $this->get('/login')->assertOk();
-    $this->admin->update(['password' => 'test-12345678']);
-    $this->post('/login', ['username' => 'admin', 'password' => 'test-12345678'])->assertRedirect('/');
+    $this->post('/login', ['username' => 'adminmawa', 'password' => 'admin123'])->assertRedirect('/');
     $this->assertAuthenticated();
     $this->post('/logout');
     $this->admin->forceFill(['active' => false])->save();
-    $this->postJson('/login', ['username' => 'admin', 'password' => 'test-12345678'])->assertUnprocessable();
+    $this->postJson('/login', ['username' => 'adminmawa', 'password' => 'admin123'])->assertUnprocessable();
 });
 it('handles batch limits and rolls back invalid imports', function () {
     $this->postJson('/master/jenis', ['name' => 'Jenis'])->assertOk();
@@ -124,5 +123,5 @@ it('keeps leading zeros, protects the owner and posts each wallet entry once', f
     $u = User::factory()->create();
     $u->assignRole('Kasir Tenant');
     $this->actingAs($u->refresh());
-    $this->postJson('/kartu',$deposit)->assertForbidden();
+    $this->postJson('/kartu', $deposit)->assertForbidden();
 });

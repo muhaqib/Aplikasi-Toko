@@ -6,7 +6,6 @@ use App\MasterData as M;
 use App\Models\User;
 use App\TradeCatalog;
 use Illuminate\Database\Seeder;
-use Illuminate\Support\Str;
 use Spatie\Permission\Models\Permission;
 use Spatie\Permission\Models\Role;
 
@@ -36,11 +35,10 @@ class DatabaseSeeder extends Seeder
         }
         TradeCatalog::permissions();
         if (! User::exists()) {
-            $password = Str::password(18, symbols: false);
-            $user = User::forceCreate(['name' => 'Admin Toko', 'username' => 'admin', 'email' => 'admin@toko.test', 'password' => $password]);
+            $user = User::forceCreate(['name' => 'Admin Toko', 'username' => 'adminmawa', 'email' => 'admin@toko.test', 'password' => 'admin123']);
             $user->assignRole($admin);
             if (app()->environment('local')) {
-                $this->command->info('Login awal admin / '.$password);
+                $this->command->info('Login awal: '.$user->username);
             }
         }
     }
