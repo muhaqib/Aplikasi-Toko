@@ -2,6 +2,7 @@
 
 use App\Models\User;
 use App\TradeReports;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
@@ -19,6 +20,21 @@ it('persists escaped receipt headers for sales and reprints', function () {
     }
     $this->get('/histori/log?month='.now()->format('Y-m'))->assertOk()->assertSee('Ubah struk');
     $this->get('/histori/log?month='.now()->subMonthNoOverflow()->format('Y-m'))->assertOk()->assertDontSee('Ubah struk');
+});
+it('uploads, preserves and removes a receipt logo', function (): void {
+    $url = '/pengaturan/struk';
+    $fields = ['name' => 'Toko', 'paper' => '58'];
+    $logo = UploadedFile::fake()->image('logo.png', 80, 80);
+    $source = 'data:image/png;base64,'.base64_encode($logo->get());
+    $this->get($url)->assertOk()->assertSee('Logo Struk');
+    $this->post($url, $fields + ['logo' => $logo])->assertOk();
+    $this->postJson($url, $fields)->assertOk();
+    $this->postJson($url, $fields + ['logo' => UploadedFile::fake()->image('large.jpg')->size(257)])->assertInvalid('logo');
+    foreach (['/transaksi/kasir', '/laporan/struk'] as $page) {
+        $this->get($page)->assertOk()->assertSee($source, false);
+    }
+    $this->postJson($url, $fields + ['remove_logo' => 1])->assertOk();
+    $this->get('/transaksi/kasir')->assertOk()->assertDontSee($source, false);
 });
 it('limits backup and verifies credentials for a password change', function () {
     $this->postJson('/pengaturan/backup', ['current_password' => 'bad'])->assertUnprocessable();

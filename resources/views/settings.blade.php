@@ -44,6 +44,10 @@
 <section class="panel"><h2>+ Pengaturan Struk</h2>
 <form class="pad" @input="dirty=true" @submit.prevent="submit($el,'/pengaturan/struk')">@csrf
 <fieldset @disabled(!in_array('ubah',$rights))>
+<label>Logo Struk<input type="file" name="logo" x-ref="logo" accept="image/png,image/jpeg" @change="selectLogo($el)" :disabled="busy"></label>
+<small>PNG atau JPG, maksimal 256 KB dan 2048 × 2048 piksel.</small>
+<input type="hidden" name="remove_logo" :value="removeLogo ? 1 : 0">
+<button type="button" x-show="logoPreview || (receipt.logo && !removeLogo)" :disabled="busy" @click="clearLogo()">Hapus Logo</button>
 <div class="grid sm:grid-cols-2 gap-x-4">
 @foreach(['name'=>'Nama Toko','address'=>'Alamat Toko','info'=>'Keterangan','phone'=>'No. Telp/HP'] as $key=>$label)
 <label>{{$label}} (Header Struk)<input name="{{$key}}" x-model="receipt.{{$key}}" @required($key==='name')></label>
@@ -55,6 +59,7 @@
 </fieldset></form></section>
 <section class="panel"><h2><i class="fa-regular fa-calendar"></i> Struk</h2>
 <div class="pad"><article class="ticket" :data-paper="receipt.paper">
+<template x-if="logoPreview || (receipt.logo && !removeLogo)"><img :src="logoPreview || receipt.logo" alt="Logo toko" style="display:block;margin:0 auto 6px;max-width:60%;max-height:22mm"></template>
 <div class="text-center"><strong x-text="receipt.name"></strong><p x-text="receipt.address"></p><p x-text="receipt.phone"></p><p x-text="receipt.info"></p>STRUK PENJUALAN</div>
 <hr>Nomor TRX-001<br>{{now()->format('d/m/Y H:i')}}<br>Petugas · {{auth()->user()->name}}<br>Cash<hr>
 <b>Contoh barang</b><div class="flex justify-between"><span>2 × 5.000</span><span>10.000</span></div><hr>

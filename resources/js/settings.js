@@ -4,6 +4,29 @@ import { openTrade } from './navigation'
 
 Alpine.data('settings',cfg=>({
     ...cfg, busy:false,dirty:false,error:'',message:'',query:'',picked:{},limit:10,page:1,
+    logoPreview:'',removeLogo:false,
+    selectLogo(input){
+        const file=input.files[0]
+        if(this.logoPreview)URL.revokeObjectURL(this.logoPreview)
+        this.logoPreview=''
+        this.error=this.message=''
+        if(!file)return
+        if(!['image/png','image/jpeg'].includes(file.type)||file.size>256*1024){
+            input.value=''
+            this.error='Gunakan logo PNG atau JPG maksimal 256 KB.'
+            return
+        }
+        this.removeLogo=false
+        this.logoPreview=URL.createObjectURL(file)
+    },
+    clearLogo(){
+        this.$refs.logo.value=''
+        this.selectLogo(this.$refs.logo)
+        this.removeLogo=this.dirty=true
+    },
+    destroy(){
+        if(this.logoPreview)URL.revokeObjectURL(this.logoPreview)
+    },
     get filtered(){
         return this.rows.filter(r=>(r.name+' '+r.code).toLowerCase().includes(this.query.trim().toLowerCase()))
     },

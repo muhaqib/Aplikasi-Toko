@@ -1,6 +1,9 @@
 <template x-if="detail">
 <div>
 <article class="ticket" :data-paper="layout">
+@if($receipt['logo'] ?? null)
+<img src="{{$receipt['logo']}}" alt="Logo toko" style="display:block;margin:0 auto 6px;max-width:60%;max-height:22mm">
+@endif
 <div class="text-center"><strong>{{$receipt['name']}}</strong><br>
 @foreach(['address','phone','info'] as $field)
 @if($receipt[$field]){{$receipt[$field]}}<br>@endif

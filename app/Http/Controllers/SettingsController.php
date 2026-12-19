@@ -14,7 +14,7 @@ class SettingsController extends Controller
 {
     public static function receipt(): array
     {
-        return json_decode(DB::table('receipt_settings')->where('id', 1)->value('data') ?? '{}', true) + ['name' => config('app.name'), 'address' => '', 'phone' => '', 'info' => '', 'footer' => 'Terima kasih', 'paper' => '80'];
+        return json_decode(DB::table('receipt_settings')->where('id', 1)->value('data') ?? '{}', true) + ['logo' => null, 'name' => config('app.name'), 'address' => '', 'phone' => '', 'info' => '', 'footer' => 'Terima kasih', 'paper' => '80'];
     }
 
     public function page(Request $request, array $context): View
@@ -54,8 +54,16 @@ class SettingsController extends Controller
     public function store(Request $request)
     {
         abort_unless(TradeCatalog::can('pengaturan', 'struk') && TradeCatalog::can('pengaturan', 'struk', 'ubah'), 403);
-        $fields = $request->validate(['name' => 'required|string|max:120', 'address' => 'nullable|string|max:240', 'info' => 'nullable|string|max:160', 'phone' => 'nullable|string|max:40', 'footer' => 'nullable|string|max:1000', 'paper' => 'required|in:58,80,A4']);
-        DB::transaction(function () use ($fields) {
+        $fields = $request->validate(['name' => 'required|string|max:120', 'address' => 'nullable|string|max:240', 'info' => 'nullable|string|max:160', 'phone' => 'nullable|string|max:40', 'footer' => 'nullable|string|max:1000', 'paper' => 'required|in:58,80,A4',
+            'logo' => 'nullable|image|mimes:png,jpg,jpeg|max:256|dimensions:max_width=2048,max_height=2048',
+            'remove_logo' => 'sometimes|boolean',
+        ], ['logo.*' => 'Gunakan logo PNG atau JPG maksimal 256 KB dan 2048 × 2048 piksel.']);
+        $logo = $request->file('logo');
+        unset($fields['remove_logo']);
+        $fields['logo'] = $logo
+            ? 'data:'.$logo->getMimeType().';base64,'.base64_encode($logo->get())
+            : ($request->boolean('remove_logo') ? null : self::receipt()['logo']);
+        DB::transaction(function () use ($fields): void {
             DB::table('receipt_settings')->updateOrInsert(['id' => 1], ['data' => json_encode($fields)]);
             Inventory::event('Ubah struk', 1);
         });
