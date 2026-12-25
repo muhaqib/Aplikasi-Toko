@@ -1,14 +1,14 @@
 <template x-if="detail">
 <div>
 <article class="ticket" :data-paper="layout">
-@if($receipt['logo'] ?? null)
-<img src="{{$receipt['logo']}}" alt="Logo toko" style="display:block;margin:0 auto 6px;max-width:60%;max-height:22mm">
-@endif
-<div class="text-center"><strong>{{$receipt['name']}}</strong><br>
+<div class="receipt-brand @if(!($receipt['logo'] ?? null)) receipt-brand-centered @endif">
+@if($receipt['logo'] ?? null)<img class="receipt-logo" src="{{$receipt['logo']}}" alt="Logo toko">@endif
+<div class="receipt-name"><strong>{{$receipt['name']}}</strong>
 @foreach(['address','phone','info'] as $field)
-@if($receipt[$field]){{$receipt[$field]}}<br>@endif
+@if($receipt[$field])<br>{{$receipt[$field]}}@endif
 @endforeach
-<span x-text="action==='shipping'?'SURAT JALAN':action==='invoice'?'INVOICE':(detail.kind==='kasir'?'STRUK PENJUALAN':detail.kind.toUpperCase())"></span></div>
+</div></div>
+<div class="text-center"><span x-text="action==='shipping'?'SURAT JALAN':action==='invoice'?'INVOICE':(detail.kind==='kasir'?'STRUK PENJUALAN':detail.kind.toUpperCase())"></span></div>
 <hr>
 <div>Nomor <span x-text="detail.number"></span></div>
 <div x-text="detail.time"></div>

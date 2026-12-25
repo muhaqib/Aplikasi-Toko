@@ -78,7 +78,7 @@ Keranjang aktif menyinkronkan barang dan jumlah. Gunakan **Simpan Dulu** untuk m
 | Data Kasir, Hak Akses, Data Catatan | Akun pengguna, izin per menu dan catatan |
 | Data Jenis Tagihan, Jenis Transfer, Promo & Bonus | Referensi tagihan, kanal pembayaran dan syarat bonus |
 
-Untuk impor, unduh format di **Data Barang**, isi sesuai kolom, lalu tinjau pratinjau sebelum konfirmasi. Kode yang sudah ada memperbarui data tanpa mengganti stok. Bila ada kode kosong, satu impor dibatasi 99 baris. Hindari kode berulang dalam satu berkas.
+Untuk impor, buka **Data Barang**, unduh template Excel lalu isi sheet **Data**. Sheet **Panduan** menjelaskan kolom dan sheet **Referensi** menyediakan ID jenis, subjenis dan supplier. Unggah berkas XLSX, XLS atau CSV, periksa pratinjau lalu konfirmasi. Maksimal 2.000 baris dan ukuran berkas 10 MB. Kode barang yang sudah ada memperbarui detail produk tanpa mengganti stok yang sudah tercatat. Stok pada barang baru menjadi stok awal rak. Hindari kode berulang.
 
 ### Transaksi · 21 halaman
 
@@ -142,7 +142,7 @@ Daftarkan harga di **Jenis Aktiva Tetap**. Masukkan penyusutan secara manual lew
 
 | Menu | Langkah |
 | --- | --- |
-| Pengaturan Struk | Isi header dan footer, pilih 58 mm, 80 mm atau A4, lalu simpan |
+| Pengaturan Struk | Isi header dan footer, unggah logo PNG/JPG maksimal 256 KB, pilih ukuran 58 mm, 80 mm atau A4, lalu simpan. Logo tampil di sebelah kiri nama toko pada struk |
 | Print Barcode | Cari produk dan masukkan jumlah label Code 128 |
 | Print Member Card | Pilih member dan jumlah kartu dengan barcode kode member |
 | Cetak Pricetag | Periksa nama, harga jual serta kode sebelum mencetak |

@@ -5,7 +5,6 @@ namespace App\Http\Controllers;
 use App\Inventory as I;
 use App\MasterData as M;
 use App\Models\User;
-use App\TradeCatalog;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
@@ -162,12 +161,11 @@ class MasterController extends Controller
                 return;
             }
             if ($kind === 'barang' && $op === 'import') {
-                $request->validate(['items' => 'required|array', 'items.*' => 'array', 'token' => 'required|uuid']);
+                $request->validate(['items' => 'required|array|min:1|max:2000', 'items.*' => 'array', 'token' => 'required|uuid']);
                 if (DB::table('events_pos')->where('token', $request->token)->exists()) {
                     return;
                 }
                 $items = collect($request->items);
-                I::check($items->count() <= 99 || $items->every(fn ($r) => filled($r['code'] ?? null)), 'Maksimal 99 baris jika ada kode kosong');
                 $seen = [];
                 foreach ($items as $i => $item) {
                     try {

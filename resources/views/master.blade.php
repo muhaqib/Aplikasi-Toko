@@ -45,7 +45,11 @@ $cfg=compact('kind','fields','options','actions','rows','lots')+['csrf'=>csrf_to
 <button class="green" @click="download('template')">Unduh Format Input Barang</button>
 <button class="blue" x-show="can('ekspor')" @click="download('data')">Unduh Data Barang Sesuai Format</button>
 <button class="ml-auto" @click="shown=!shown" aria-label="Lipat impor" x-text="shown?'−':'+'"></button></h2>
-<div class="pad" x-show="shown"><textarea class="!h-60 mb-4" aria-label="Input massal" x-model="paste" placeholder="Tempel data dari Excel sesuai urutan templat. Gunakan ID jenis, sub jenis dan supplier. Maksimal 99 baris jika ada kode kosong."></textarea><button class="green" @click="preview" :disabled="!paste.trim()">Simpan Data</button></div></section>
+<div class="pad" x-show="shown">
+<label>Import file Excel<input x-ref="importFile" type="file" accept=".xlsx,.xls,.csv" @change="importExcel($event.target.files[0])" :disabled="busy"></label>
+<p class="mb-4 text-sm">Unduh template, isi sheet Data, lalu unggah kembali. File maksimal 10 MB dan 2.000 baris per proses.</p>
+<div class="tools mb-4"><textarea class="!h-24 flex-1" aria-label="Tempel data dari Excel" x-model="paste" placeholder="Atau tempel kolom yang disalin dari Excel. Gunakan ID referensi pada sheet Referensi."></textarea><button class="green" @click="preview" :disabled="!paste.trim()">Pratinjau Tempelan</button></div>
+</div></section>
 @endif
 <section class="panel" x-data="{shown:true}">
 @if($kind==='aset')
@@ -125,7 +129,7 @@ $cfg=compact('kind','fields','options','actions','rows','lots')+['csrf'=>csrf_to
 @foreach($links as $key=>$text)<tr><td>{{$text}}</td>@foreach(App\TradeCatalog::RIGHTS as $right)<td>@if($group==='transaksi'||in_array($right,['lihat','ekspor']))<input type="checkbox" x-model="selected" value="{{$group}}-{{$key}}.{{$right}}">@endif</td>@endforeach</tr>@endforeach</table>
 @endforeach</div>
 <div x-show="dialog==='image'" ><template x-if="target.photo"><img class="max-h-60" :src="'/foto/'+target.id" alt="Foto barang"></template><p x-show="!target.photo">Belum ada foto</p><input x-show="can('ubah')" type="file" x-ref="photo" accept="image/png,image/jpeg" @change="file=$event.target.files[0]"></div>
-<div x-show="dialog==='import'"><p x-text="batch.length+' baris. Kode yang sudah ada akan diperbarui tanpa mengubah stok.'"></p><div class="scroll max-h-72"><table><template x-for="r in batch"><tr><td x-text="r.code||'Otomatis'"></td><td x-text="r.name"></td><td x-text="r.price"></td></tr></template></table></div></div>
+<div x-show="dialog==='import'"><p x-text="batch.length+' baris siap diimpor'+(importMessage?' dari '+importMessage:'')+'. Barang dengan kode yang sudah ada akan diperbarui. Stok barang lama tidak berubah.'"></p><p x-show="batch.length>50" class="text-sm">Pratinjau menampilkan 50 baris pertama. Semua baris akan diproses.</p><div class="scroll max-h-72"><table><thead><tr><template x-for="key in importKeys" :key="key"><th x-text="label(key)"></th></template></tr></thead><tbody><template x-for="(row,index) in batch.slice(0,50)" :key="index"><tr><template x-for="key in importKeys" :key="key"><td x-text="row[key]??'—'"></td></template></tr></template></tbody></table></div></div>
 <div class="flex gap-2 mt-4"><button class="gray" autofocus @click="$refs.modal.close()">Batal</button>
 <button class="red" x-show="dialog==='delete'" @click="send({op:'delete',id:target.id,revision:target.revision})">Hapus</button>
 <button class="green" x-show="dialog==='toggle'" @click="send({op:'toggle',id:target.id,revision:target.revision})" x-text="target.active?'Disable':'Enable'"></button>

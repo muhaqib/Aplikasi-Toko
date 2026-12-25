@@ -248,3 +248,11 @@ body.login{min-height:100dvh;padding:24px 0;background:radial-gradient(ellipse a
 .login form .green{background:#118354;border-radius:10px;font-size:17px;height:48px;margin-top:6px;box-shadow:0 4px 10px #10845422}
 .login form .green:hover{background:#09683f}
 .login [role=alert]{background:#fff1f0;border-radius:9px;padding:10px;color:#a42e27}
+
+.receipt-brand{display:flex;align-items:center;justify-content:center;gap:3mm;margin:0 auto 5px;max-width:100%;text-align:left;line-height:1.35}
+.receipt-brand-centered{display:block;text-align:center}
+.receipt-logo{display:block;flex:0 0 auto;width:auto;max-width:15mm;max-height:15mm;object-fit:contain}
+.receipt-name{min-width:0;overflow-wrap:anywhere}
+.ticket[data-paper="58"] .receipt-brand{gap:2mm}
+.ticket[data-paper="58"] .receipt-logo{max-width:10mm;max-height:10mm}
+@media print{.receipt-brand{break-inside:avoid}.receipt-logo{print-color-adjust:exact}}

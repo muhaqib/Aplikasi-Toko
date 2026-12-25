@@ -59,8 +59,10 @@
 </fieldset></form></section>
 <section class="panel"><h2><i class="fa-regular fa-calendar"></i> Struk</h2>
 <div class="pad"><article class="ticket" :data-paper="receipt.paper">
-<template x-if="logoPreview || (receipt.logo && !removeLogo)"><img :src="logoPreview || receipt.logo" alt="Logo toko" style="display:block;margin:0 auto 6px;max-width:60%;max-height:22mm"></template>
-<div class="text-center"><strong x-text="receipt.name"></strong><p x-text="receipt.address"></p><p x-text="receipt.phone"></p><p x-text="receipt.info"></p>STRUK PENJUALAN</div>
+<div class="receipt-brand" :class="{'receipt-brand-centered':!(logoPreview || (receipt.logo && !removeLogo))}">
+<template x-if="logoPreview || (receipt.logo && !removeLogo)"><img class="receipt-logo" :src="logoPreview || receipt.logo" alt="Logo toko"></template>
+<div class="receipt-name"><strong x-text="receipt.name"></strong><template x-if="receipt.address"><br><span x-text="receipt.address"></span></template><template x-if="receipt.phone"><br><span x-text="receipt.phone"></span></template><template x-if="receipt.info"><br><span x-text="receipt.info"></span></template></div>
+</div><div class="text-center">STRUK PENJUALAN</div>
 <hr>Nomor TRX-001<br>{{now()->format('d/m/Y H:i')}}<br>Petugas · {{auth()->user()->name}}<br>Cash<hr>
 <b>Contoh barang</b><div class="flex justify-between"><span>2 × 5.000</span><span>10.000</span></div><hr>
 @foreach(['Total awal'=>'10.000','Diskon'=>'0','Total'=>'10.000','Bayar'=>'20.000','Kembali'=>'10.000'] as $key=>$value)

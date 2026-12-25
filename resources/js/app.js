@@ -156,16 +156,85 @@ Alpine.data('pos',cfg=>({
  },
  async download(mode){
  if(mode==='print'){this.printing=true;await this.$nextTick();window.print();this.printing=false;return}
+ data=[this.cols.map(k=>this.label(k)),...this.filtered.map(r=>this.cols.map(k=>this.display(r,k)))]
+ const {default:XLSX}=await import('xlsx-js-style')
+ if(mode==='template'){
+ const keys=Object.keys(this.fields)
+ const dataSheet=XLSX.utils.aoa_to_sheet([keys])
+ dataSheet['!cols']=keys.map(k=>({wch:k==='name'?30:['code','jenis','sub','supplier','tenant'].includes(k)?18:16}))
+ const codeCell=dataSheet['A1'];if(codeCell)codeCell.z='@'
+ const guide=[
+ ['TEMPLATE IMPOR BARANG',''],
+ ['Isi seluruh data pada sheet Data. Pertahankan heading kolom pada baris pertama.',''],
+ ['Jenis, sub, supplier menggunakan ID numerik yang tersedia di sheet Referensi.',''],
+ ['Kode yang sudah ada memperbarui informasi barang. Stok barang yang sudah pernah disimpan tidak berubah.',''],
+ ['Stok pada barang baru menjadi stok awal di rak. Barang Nonstok harus memiliki stok 0.',''],
+ ['Kolom','Nama di aplikasi','Wajib','Keterangan'],
+ ...keys.map(k=>[k,this.fields[k].split('|')[0],this.fields[k].split('|')[2]==='1'?'Ya':'Tidak',
+ ({code:'Unik. Kode terdaftar akan diperbarui.',jenis:'Isi ID jenis dari sheet Referensi.',sub:'Isi ID subjenis yang termasuk jenis terpilih.',supplier:'Isi ID supplier dari sheet Referensi.',tenant:'Toko atau Cabang.',tracked:'Stok atau Nonstok.',status:'Aktif atau Nonaktif.',stock:'Stok awal barang baru. Tidak mengubah stok produk lama.',discount:'Angka 0 sampai 100.',tax:'Angka 0 sampai 100.',margin:'Dihitung otomatis dari harga jual dan harga beli.'}[k]||'Isi sesuai jenis data kolom.')])
+ ]
+ const guideSheet=XLSX.utils.aoa_to_sheet(guide);guideSheet['!cols']=[{wch:22},{wch:34},{wch:12},{wch:68}]
+ const refs=[['Jenis referensi','ID','Nama']]
+ for(const key of ['jenis','sub','supplier'])for(const row of (this.options[key]||[]))refs.push([key,row.id,row.name])
+ for(const key of ['tenant','tracking','status'])for(const val of this.options[key]||[])refs.push([key,'',val])
+ const referenceSheet=XLSX.utils.aoa_to_sheet(refs);referenceSheet['!cols']=[{wch:20},{wch:12},{wch:40}]
+ const book=XLSX.utils.book_new()
+ XLSX.utils.book_append_sheet(book,dataSheet,'Data')
+ XLSX.utils.book_append_sheet(book,guideSheet,'Panduan')
+ XLSX.utils.book_append_sheet(book,referenceSheet,'Referensi')
+ XLSX.writeFile(book,'template-impor-barang.xlsx')
+ return
+ }
  let data=[this.cols.map(k=>this.label(k)),...this.filtered.map(r=>this.cols.map(k=>this.display(r,k)))]
- if(['template','data','scale'].includes(mode)){
+ if(['data','scale'].includes(mode)){
  const keys=mode==='scale'?['code','name','price']:Object.keys(this.fields)
- data=[keys,...(mode==='template'?[]:this.filtered.map(r=>keys.map(k=>r[k]??'')))]
+ data=[keys,...this.filtered.map(r=>keys.map(k=>r[k]??''))]
  }
  data=data.map(row=>row.map(v=>typeof v==='string'&&/^\s*[=+@-]/.test(v)?"'"+v:v))
- const {default:XLSX}=await import('xlsx-js-style')
  const book=XLSX.utils.book_new()
  XLSX.utils.book_append_sheet(book,XLSX.utils.aoa_to_sheet(data),'Data')
  XLSX.writeFile(book,this.kind+'-'+mode+(mode==='csv'?'.csv':'.xlsx'))
+ },
+ importMessage:'',
+ get importKeys(){return Object.keys(this.fields)},
+ async importExcel(file){
+ if(!file)return
+ this.errors={};this.importMessage=''
+ if(file.size>10*1024*1024){this.errors={form:['Ukuran file maksimal 10 MB.']};this.$refs.importFile.value='';return}
+ try{
+ const {default:XLSX}=await import('xlsx-js-style')
+ const workbook=XLSX.read(await file.arrayBuffer(),{type:'array',cellDates:false})
+ const sheet=workbook.Sheets.Data||workbook.Sheets[workbook.SheetNames[0]]
+ if(!sheet)throw Error('Sheet data tidak ditemukan.')
+ const matrix=XLSX.utils.sheet_to_json(sheet,{header:1,defval:'',raw:false})
+ if(!matrix.length)throw Error('Sheet Data masih kosong.')
+ const norm=value=>String(value??'').trim().toLowerCase()
+ const schema=Object.entries(this.fields)
+ const aliases=new Map()
+ for(const [key,spec] of schema){
+ aliases.set(norm(key),key)
+ aliases.set(norm(spec.split('|')[0]),key)
+ }
+ const headings=matrix[0].map(value=>aliases.get(norm(value))||null)
+ if(headings.some((key,index)=>norm(matrix[0][index])&&!key))throw Error('Heading kolom tidak dikenal. Gunakan template impor barang.')
+ if(new Set(headings.filter(Boolean)).size!==headings.filter(Boolean).length)throw Error('Heading kolom ada yang tercantum lebih dari sekali.')
+ const required=schema.filter(([,spec])=>spec.split('|')[2]==='1').map(([key])=>key)
+ const missing=required.filter(key=>!headings.includes(key))
+ if(missing.length)throw Error('Kolom wajib belum ada: '+missing.join(', '))
+ const rows=matrix.slice(1).filter(row=>row.some(cell=>String(cell??'').trim()!==''))
+ if(!rows.length)throw Error('Isi setidaknya satu baris pada sheet Data.')
+ if(rows.length>2000)throw Error('Maksimal 2.000 barang per file.')
+ this.batch=rows.map(row=>Object.fromEntries(headings.map((key,index)=>[key,key?String(row[index]??'').trim()||null:null]).filter(([key])=>key)))
+ const codes=this.batch.map(row=>String(row.code??'').trim().toLowerCase()).filter(Boolean)
+ if(new Set(codes).size!==codes.length)throw Error('Ada kode barang yang berulang di file.')
+ this.importMessage=file.name
+ this.open('import')
+ }catch(error){
+ this.batch=[]
+ this.errors={form:[error.message||'File tidak dapat dibaca.']}
+ }finally{
+ this.$refs.importFile.value=''
+ }
  },
  preview(){
  const keys=Object.keys(this.fields)
