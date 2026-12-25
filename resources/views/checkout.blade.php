@@ -22,7 +22,7 @@
 <tr x-show="!items.length"><td colspan="6" class="text-center">Pindai barcode atau cari barang untuk mulai.</td></tr></tbody></table></div>
 <form class="paybox" @submit.prevent="submit()" @input="dirty=true">
 <label>Pajak Struk<select x-model="form.taxDisplay"><option :value="false">Tidak Tampil</option><option :value="true">Tampil</option></select></label>
-<label>Pembayaran<select x-model="form.method" @change="form.donation=0;form.paid=0;form.pin='';form.due=null;form.reference='';form.category=null"><option>Cash</option><option>Transfer</option><option>Tempo</option><option>RFID</option></select></label>
+<label>Pembayaran<select x-model="form.method" @change="form.donation=0;form.paid=0;paidText='0';form.pin='';form.due=null;form.reference='';form.category=null"><option>Cash</option><option>Transfer</option><option>Tempo</option><option>RFID</option></select></label>
 <label>Total Belanja<input readonly :value="fmt(invoice.net)"></label>
 <label>Diskon<input type="number" min="0" x-model.number="form.discount" :disabled="!can('setujui')"></label>
 <label x-show="invoice.tax">Pajak<input readonly :value="fmt(invoice.tax)"></label>
@@ -33,7 +33,7 @@
 <label x-show="form.method==='Tempo'">Jatuh tempo<input type="date" :min="date" x-model="form.due"></label>
 <p class="mb-2" x-show="form.method==='RFID'" x-text="wallet?'Saldo kartu Rp '+fmt(wallet.balance):'Pindai Wallet ID NFC lalu tekan Enter.'"></p>
 <label x-show="form.method==='RFID'">PIN Kartu<input type="password" inputmode="numeric" maxlength="6" x-model="form.pin" autocomplete="new-password"></label>
-<label x-show="['Cash','Tempo'].includes(form.method)"><span x-text="form.method==='Tempo'?'Uang muka':'Bayar'"></span><input type="number" min="0" x-model.number="form.paid"></label>
+<label x-show="['Cash','Tempo'].includes(form.method)"><span x-text="form.method==='Tempo'?'Uang muka':'Bayar'"></span><input type="text" inputmode="numeric" :value="paidText" @input="updatePaid($event)" @blur="formatPaid()"></label>
 <template x-if="form.method==='Cash'"><div>
 <label>Donasi<input type="number" min="0" x-model.number="form.donation"></label>
 <label><span x-text="change<0?'Kurang':'Kembali'"></span><input readonly :value="fmt(Math.abs(change))"></label>

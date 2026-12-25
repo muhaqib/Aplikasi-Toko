@@ -7,7 +7,7 @@ const labels={qty:'Jumlah',price:'Harga',code:'Kode',number:'Kode',time:'Tanggal
 const columns={saldo:'time amount operator status',lain:'time label in out',bank:'time label number in out operator',brankas:'time label number in out',struk:'number amount discount paid donation change time operator method',pembelian:'number amount discount paid time operator supplierName status',supplier:'supplierName name reference time due amount remaining',piutang:'time name number amount settled remaining note',tagihan:'name time due amount remaining',kinerja:'date ordinary voucher visitors ratio',ongkir:'reference amount method operator name address',hold:'number time name operator amount status',cart:'code name qty price amount operator',opname:'number time operator status note',po:'number time note operator count quantity status',retur:'reference time note operator quantity amount status','retur-beli':'reference time note operator quantity amount status',request:'number time operator quantity status',transfer:'number reference time operator quantity status'}
 Alpine.data('trade',cfg=>({
  ...cfg, labels,fmt:money,dirty:false,busy:false,error:'',message:'',query:'',limit:10,page:1,sort:'',ascending:true,
- token:crypto.randomUUID(),form:{},items:[],memberSearch:'',draft:{},scan:'',paste:'',detail:null,chosen:null,action:'',copy:false,layout:cfg.paper||'80',picker:'',methodFilter:'',tab:'order',hide:[],days:9,lead:1,safety:0,max:50,empty:true,
+ token:crypto.randomUUID(),form:{},paidText:'0',items:[],memberSearch:'',draft:{},scan:'',paste:'',detail:null,chosen:null,action:'',copy:false,layout:cfg.paper||'80',picker:'',methodFilter:'',tab:'order',hide:[],days:9,lead:1,safety:0,max:50,empty:true,
  init(){
  this.form={method:'Cash',account:'Kasir',direction:'Masuk',target:'warehouse',date:this.date,discount:0,paid:0,donation:0,ordinary:0,voucher:0,visitors:0,amount:0,taxDisplay:false}
  this.message=sessionStorage.getItem('trade-success')||'';sessionStorage.removeItem('trade-success')
@@ -23,6 +23,7 @@ Alpine.data('trade',cfg=>({
  }
  if(this.kind==='struk'){
  this.detail=this.rows.find(r=>r.id==new URLSearchParams(location.search).get('nota'))||this.rows[0]
+ if(new URLSearchParams(location.search).get('auto')==='1')this.$nextTick(()=>this.printAndReturn())
  }
  this.$watch('query',()=>this.page=1)
  this.$watch('methodFilter',()=>this.page=1)
@@ -198,7 +199,7 @@ Alpine.data('trade',cfg=>({
  if(!res.ok){this.error=Object.values(reply.errors||{}).flat().join(' ')||(res.status===403?'Akses ditolak':'Data tidak dapat disimpan. Periksa isian.');return}
  this.dirty=false;this.paste='';this.$refs.document?.close()
  sessionStorage.setItem('trade-success','Tersimpan · '+reply.number)
- if(this.isSale)await openTrade(op==='hold'?'/transaksi/hold':'/laporan/struk?nota='+reply.id)
+ if(this.isSale)await openTrade(op==='hold'?'/transaksi/hold':'/laporan/struk?nota='+reply.id+'&auto=1')
  else await refreshContent()
  }catch{this.error='Koneksi gagal. Periksa riwayat sebelum mengulangi.'}
  finally{this.form.pin='';this.busy=false;done();if(this.error&&!this.$refs.document?.open)window.scrollTo(0,0)}
@@ -215,5 +216,16 @@ Alpine.data('trade',cfg=>({
  }finally{done()}
  },
  printing:false,
- printDoc(){document.body.classList.add('print-trade');window.print();document.body.classList.remove('print-trade')}
+ printDoc(){document.body.classList.add('print-trade');window.print();document.body.classList.remove('print-trade')},
+ async printAndReturn(){
+ await this.$nextTick()
+ this.printDoc()
+ await openTrade('/transaksi/kasir')
+ },
+ updatePaid(event){
+ const value=event.target.value.replace(/[^\d]/g,'')
+ this.form.paid=Number(value)||0
+ this.paidText=value
+ },
+ formatPaid(){this.paidText=Number(this.form.paid||0).toLocaleString('en-US')}
 }))
