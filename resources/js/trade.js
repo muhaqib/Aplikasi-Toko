@@ -23,7 +23,6 @@ Alpine.data('trade',cfg=>({
  }
  if(this.kind==='struk'){
  this.detail=this.rows.find(r=>r.id==new URLSearchParams(location.search).get('nota'))||this.rows[0]
- if(new URLSearchParams(location.search).get('auto')==='1')this.$nextTick(()=>this.printAndReturn())
  }
  this.$watch('query',()=>this.page=1)
  this.$watch('methodFilter',()=>this.page=1)
@@ -199,7 +198,12 @@ Alpine.data('trade',cfg=>({
  if(!res.ok){this.error=Object.values(reply.errors||{}).flat().join(' ')||(res.status===403?'Akses ditolak':'Data tidak dapat disimpan. Periksa isian.');return}
  this.dirty=false;this.paste='';this.$refs.document?.close()
  sessionStorage.setItem('trade-success','Tersimpan · '+reply.number)
- if(this.isSale)await openTrade(op==='hold'?'/transaksi/hold':'/laporan/struk?nota='+reply.id+'&auto=1')
+ if(this.isSale&&op==='save'){
+ this.detail=reply.receipt
+ this.action='print'
+ this.returnAfterReceipt=true
+ this.$refs.document.showModal()
+ }else if(this.isSale)await openTrade('/transaksi/hold')
  else await refreshContent()
  }catch{this.error='Koneksi gagal. Periksa riwayat sebelum mengulangi.'}
  finally{this.form.pin='';this.busy=false;done();if(this.error&&!this.$refs.document?.open)window.scrollTo(0,0)}
@@ -217,15 +221,29 @@ Alpine.data('trade',cfg=>({
  },
  printing:false,
  printDoc(){document.body.classList.add('print-trade');window.print();document.body.classList.remove('print-trade')},
- async printAndReturn(){
- await this.$nextTick()
- this.printDoc()
- await openTrade('/transaksi/kasir')
+ returnAfterReceipt:false,
+ printSaleReceipt(){
+ try{this.printDoc()}finally{this.$refs.document.close()}
+ },
+ receiptDialogClosed(){
+ if(!this.returnAfterReceipt)return
+ this.returnAfterReceipt=false
+ this.action=''
+ void openTrade('/transaksi/kasir')
  },
  updatePaid(event){
- const value=event.target.value.replace(/[^\d]/g,'')
+ const input=event.target
+ const digitsBeforeCursor=input.value.slice(0,input.selectionStart).replace(/[^\d]/g,'').length
+ const value=input.value.replace(/[^\d]/g,'')
  this.form.paid=Number(value)||0
- this.paidText=value
+ this.paidText=value?Number(value).toLocaleString('en-US'):''
+ input.value=this.paidText
+ let cursor=0,digits=0
+ while(cursor<this.paidText.length&&digits<digitsBeforeCursor){
+ if(/\d/.test(this.paidText[cursor]))digits++
+ cursor++
+ }
+ input.setSelectionRange(cursor,cursor)
  },
  formatPaid(){this.paidText=Number(this.form.paid||0).toLocaleString('en-US')}
 }))

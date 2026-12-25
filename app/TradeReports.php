@@ -7,6 +7,19 @@ use Illuminate\Support\Facades\DB;
 
 class TradeReports
 {
+    public static function document(int $id): ?array
+    {
+        $document = DB::table('trade_docs')->find($id);
+        if (! $document) {
+            return null;
+        }
+
+        $details = json_decode($document->details, true);
+        $flow = DB::table('cash_flows')->where('doc', $id)->first();
+
+        return ['id' => $document->id, 'kind' => $document->kind, 'number' => $document->number, 'status' => $document->status, 'time' => $document->created_at, 'operator' => $document->operator, 'actor' => $document->actor, 'shift' => $document->shift, 'parent' => $document->parent, 'method' => $document->method, 'amount' => $document->amount, 'remaining' => $document->remaining, 'flow' => $flow?->amount ?? 0, 'ledger' => $flow?->account, 'label' => $flow?->label, 'lines' => DB::table('trade_lines')->where('doc', $id)->get()->map(fn ($line) => ['id' => $line->id, 'product' => $line->product, 'qty' => (float) $line->qty, 'processed' => (float) $line->processed, 'total' => $line->total, 'hpp' => $line->cost] + json_decode($line->snapshot, true))->values()->all()] + $details;
+    }
+
     public static function docs(array $kinds = [], ?string $from = null, ?string $to = null, bool $private = false): Collection
     {
         $q = DB::table('trade_docs')->orderByDesc('id');

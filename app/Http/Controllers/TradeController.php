@@ -172,10 +172,16 @@ class TradeController extends Controller
             $expected = match ($kind) {
                 'supplier' => ['supplier', 'pembelian'],'piutang' => ['piutang', 'kasir'],default => [$kind]
             };
-            Inventory::check($parent && in_array($parent->kind,$expected),'Dokumen asal tidak sesuai.');
+            Inventory::check($parent && in_array($parent->kind, $expected), 'Dokumen asal tidak sesuai.');
         }
-        $id = $service->run($actual,$request->all());
+        $id = $service->run($actual, $request->all());
+        $receipt = null;
+        if ($actual === 'kasir') {
+            $document = R::document($id);
+            abort_unless($document, 404);
+            $receipt = R::publicDoc($document);
+        }
 
-        return response()->json(['id' => $id, 'number' => DB::table('trade_docs')->where('id',$id)->value('number')]);
+        return response()->json(['id' => $id, 'number' => DB::table('trade_docs')->where('id', $id)->value('number'), 'receipt' => $receipt]);
     }
 }

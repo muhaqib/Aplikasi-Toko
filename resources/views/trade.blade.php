@@ -82,12 +82,13 @@ $wide=$order||(!$report&&in_array($kind,['retur','retur-beli','cart','pin']));
 @if($report&&$kind==='penjualan')@include('totals')@endif
 </div></section></div>
 @endif
-<dialog x-ref="document" @close="action='';error=''">
-<h2><span x-text="detail?.number"></span><button class="ml-auto no-print" @click="$refs.document.close()">× Tutup</button></h2>
+<dialog x-ref="document" class="receipt-dialog" @close="receiptDialogClosed();action='';error=''">
+<h2 :class="{'receipt-dialog-heading':action==='print'}"><span x-text="action==='print'?'Cetak Struk?':detail?.number"></span><button class="ml-auto no-print" :class="{'receipt-dialog-close':action==='print'}" @click="$refs.document.close()">×<span x-show="action!=='print'"> Tutup</span></button></h2>
 <div class="pad">
 <p role="alert" x-show="error" x-text="error"></p>
+<template x-if="action==='print'"><div class="receipt-prompt">@include('receipt')<div class="flex justify-center mt-5"><button class="blue" @click="printSaleReceipt()">Cetak</button></div></div></template>
 <template x-if="action==='pay'"><form @submit.prevent="submit('pay')"><p x-text="'Sisa Rp '+fmt(detail.remaining)"></p><label>Nominal<input type="number" min="1" :max="detail.remaining" x-model="form.amount" required></label>@include('account')<button class="green" :disabled="busy">Bayar</button></form></template>
 <template x-if="action==='cancel'"><form @submit.prevent="submit('cancel')"><label>Alasan pembatalan<textarea x-model="form.note" required></textarea></label><button class="red" :disabled="busy">Batalkan dokumen</button></form></template>
-<div x-show="!['pay','cancel'].includes(action)">@include('receipt')</div>
+<div x-show="!['pay','cancel','print'].includes(action)">@include('receipt')</div>
 </div></dialog>
 </main><footer>Copyright © {{date('Y')}} APLIKASI TOKO <span>{{$area==='laporan'?'Data Laporan':'Transaksi'}}</span></footer></div></body></html>

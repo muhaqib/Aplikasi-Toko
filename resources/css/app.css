@@ -134,6 +134,12 @@ aside button.nav-group { display:flex;justify-content:flex-start;width:calc(100%
 .ticket[data-paper="58"]{max-width:58mm;font-size:11px}
 .ticket[data-paper="A4"]{max-width:100%;font-size:15px}
 .ticket hr{border-top:1px dashed #4b5563;margin:12px 0}
+.receipt-dialog{width:min(560px,96vw)}
+.receipt-dialog-heading{position:relative;justify-content:center;text-align:center}
+.receipt-dialog-close{position:absolute;right:18px;top:50%;transform:translateY(-50%);border-radius:50%;width:34px;height:34px;padding:0;background:#f33;color:white;font-size:21px}
+.receipt-prompt{min-height:55px}
+.receipt-prompt .ticket{position:absolute;left:-10000px;top:0}
+.receipt-prompt .tools{display:none}
 .totals tr:last-child{font-weight:700;background:#e7f7eb}
 .trade .scroll td{min-width:72px}
 .trade .layout>*{min-width:0}
